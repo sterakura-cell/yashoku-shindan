@@ -300,7 +300,7 @@
         <div class="elun-eyebrow">— 夜の世界は、目元が武器 —</div>
         <div class="elun-title">💄 次は【目元16タイプ診断】</div>
         <div class="elun-sub">新宿のまつエクサロン <b>Elun</b>｜LEDマツエク ¥6,500〜・完全個室<br>あなたに似合うまつエク・まつげパーマを無料で診断</div>
-        <a class="elun-btn" href="https://diagnosis.soter-info.com/?utm_source=yorushoku&utm_medium=referral&utm_campaign=night-to-elun" target="_blank" rel="noopener" onclick="track('bridge_click',{to:'elun_eyemake'})">目元タイプを診断する →</a>
+        <a class="elun-btn" href="https://diagnosis.soter-info.com/?utm_source=yorushoku&utm_medium=referral&utm_campaign=night-to-elun" target="_blank" rel="noopener" onclick="track('bridge_click',{to:'elun_eyemake'});track('result_cta_click',{destination:'elun_eye_diagnosis',type_code:lastResult?lastResult.code:''})">目元タイプを診断する →</a>
         <div class="elun-note">※新宿エリアで実際に通えるサロンです</div>
       </div>
       <div class="cross-promo">
@@ -689,7 +689,10 @@ function renderResult() {
   });
 }
 
-function restart() { show("screen-start"); }
+function restart() {
+  track("retake_click", { from: "result", type_code: lastResult ? lastResult.code : "" });
+  show("screen-start");
+}
 function backToTop() { show(lastResult ? "screen-result" : "screen-start"); }
 
 function showAllTypes() {
@@ -712,20 +715,25 @@ function shareText() {
   return uName + " が夜職デビューしたら『" + t.name + "』でした " + t.emoji + "\n🌙夜職適性度：" + fit.p + "%\n「" + t.mic + "」\n#夜職タイプ診断";
 }
 function shareUrl() { return "https://yorushoku.soter-info.com/t/" + lastResult.code + ".html"; }
+function trackShare(method) {
+  const params = { method, type_code: lastResult ? lastResult.code : "" };
+  track("share", params);
+  track("share_result", params);
+}
 function shareX() {
-  track("share", { method: "x", type_code: lastResult ? lastResult.code : "" });
+  trackShare("x");
   window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareText()) + "&url=" + encodeURIComponent(shareUrl()), "_blank");
 }
 function shareLine() {
-  track("share", { method: "line", type_code: lastResult ? lastResult.code : "" });
+  trackShare("line");
   window.open("https://social-plugins.line.me/lineit/share?url=" + encodeURIComponent(shareUrl()) + "&text=" + encodeURIComponent(shareText()), "_blank");
 }
 function copyResult() {
-  track("share", { method: "copy", type_code: lastResult ? lastResult.code : "" });
+  trackShare("copy");
   navigator.clipboard.writeText(shareText() + "\n" + shareUrl()).then(() => toast("結果をコピーしました 🥂")).catch(() => toast("コピーできませんでした"));
 }
 function shareMail() {
-  track("share", { method: "mail", type_code: lastResult ? lastResult.code : "" });
+  trackShare("mail");
   const t = TYPES[lastResult.code];
   const subject = "夜職タイプ診断の結果：『" + t.name + "』" + t.emoji;
   const body = shareText() + "\n\n▼あなたもやってみる\n" + shareUrl() + "\n\n※このメールはあなた自身の操作で作成されています。宛先はご自由にどうぞ。";
@@ -734,7 +742,7 @@ function shareMail() {
 
 function saveResultImage() {
   const code = lastResult.code, t = TYPES[code];
-  track("share", { method: "save_image", type_code: code });
+  trackShare("save_image");
   const cv = document.createElement("canvas");
   cv.width = 1080; cv.height = 1080;
   const ctx = cv.getContext("2d");
